@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="Scripts">
+  <Actions category="Scripts">
+    <text>Scripts</text>
+    <Action name="session_autosave_session_manager">
+      <icon/>
+      <text>Session Manager...</text>
+      <whatsThis>Open the custom Session Manager (open/create/delete sessions)</whatsThis>
+      <toolTip>Open the Session Manager</toolTip>
+      <iconText>Session Manager</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut/>
+      <isCheckable>false</isCheckable>
+      <statusTip/>
+    </Action>
+    <Action name="session_autosave_rename">
+      <icon/>
+      <text>Rename Current Document...</text>
+      <whatsThis>Rename the current session document (file on disk and tab title)</whatsThis>
+      <toolTip>Rename current document</toolTip>
+      <iconText>Rename Document</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Shift+R</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip/>
+    </Action>
+    <Action name="session_autosave_delete">
+      <icon/>
+      <text>Delete Current Document...</text>
+      <whatsThis>Move the current session document to the session trash (auto-purged after 7 days)</whatsThis>
+      <toolTip>Delete current document</toolTip>
+      <iconText>Delete Document</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Shift+Backspace</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip/>
+    </Action>
+    <Action name="session_autosave_sort_tabs">
+      <icon/>
+      <text>Sort Tabs Alphanumerically</text>
+      <whatsThis>Reorder open document tabs in natural alphanumeric order</whatsThis>
+      <toolTip>Sort tabs alphanumerically</toolTip>
+      <iconText>Sort Tabs</iconText>
+      <activationFlags>0</activationFlags>
+      <activationConditions>0</activationConditions>
+      <shortcut>Ctrl+Alt+T</shortcut>
+      <isCheckable>false</isCheckable>
+      <statusTip/>
+    </Action>
+  </Actions>
+</ActionCollection>

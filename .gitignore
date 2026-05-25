@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+
+# Krita runtime artifacts (should never be committed)
+session_cache/
+sessions.json
+log.txt
+
+# OS
+.DS_Store
+Thumbs.db

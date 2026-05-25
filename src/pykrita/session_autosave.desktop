@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=session_autosave
+X-Python-2-Compatible=false
+Name=Session Autosave
+Comment=Automatic project persistence with session-owned documents
