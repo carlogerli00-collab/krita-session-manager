@@ -24,10 +24,11 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from krita import Krita, Extension
-from PyQt5.QtCore import QTimer
+from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtWidgets import (
     QInputDialog, QMessageBox, QMdiArea, QTabBar,
-    QDialog, QListWidget, QPushButton, QVBoxLayout, QHBoxLayout, QLabel,
+    QDialog, QListWidget, QListWidgetItem, QPushButton, QToolButton,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel,
 )
 
 
@@ -93,6 +94,7 @@ class SessionManagerDialog(QDialog):
         layout.addWidget(QLabel("Scegli una sessione da aprire:"))
 
         self.listw = QListWidget()
+        self.listw.currentItemChanged.connect(lambda *_: self._update_pencils())
         self._reload()
         self.listw.itemDoubleClicked.connect(lambda *_: self._open())
         layout.addWidget(self.listw)
@@ -124,21 +126,59 @@ class SessionManagerDialog(QDialog):
         self.listw.clear()
         active = self.ext.current_session() or self.ext.active_session
         for name in self.ext.session_names_sorted():
-            label = f"●  {name}  (aperta)" if name == active else f"○  {name}"
-            self.listw.addItem(label)
-            if name == active:
-                self.listw.setCurrentRow(self.listw.count() - 1)
+            item = QListWidgetItem()
+            item.setData(Qt.UserRole, name)
+            self.listw.addItem(item)
 
-    def _name_from_label(self, label):
-        # Strip the indicator prefix and the "(aperta)" suffix.
-        s = label.lstrip("●○ ").strip()
-        if s.endswith("(aperta)"):
-            s = s[:-len("(aperta)")].strip()
-        return s
+            row = QWidget()
+            h = QHBoxLayout(row)
+            h.setContentsMargins(8, 2, 8, 2)
+            prefix = "●" if name == active else "○"
+            suffix = "   (aperta)" if name == active else ""
+            h.addWidget(QLabel(f"{prefix}  {name}{suffix}"))
+            h.addStretch()
+            pencil = QToolButton()
+            pencil.setText("✎")  # ✎
+            pencil.setAutoRaise(True)
+            pencil.setToolTip("Rinomina sessione")
+            pencil.setVisible(False)
+            pencil.clicked.connect(lambda _=False, n=name: self._rename_session(n))
+            h.addWidget(pencil)
+
+            item.setSizeHint(row.sizeHint())
+            self.listw.setItemWidget(item, row)
+            if name == active:
+                self.listw.setCurrentItem(item)
+        self._update_pencils()
+
+    def _update_pencils(self):
+        cur = self.listw.currentItem()
+        for i in range(self.listw.count()):
+            it = self.listw.item(i)
+            w = self.listw.itemWidget(it)
+            if w:
+                btn = w.findChild(QToolButton)
+                if btn:
+                    btn.setVisible(it is cur)
 
     def _selected(self):
         it = self.listw.currentItem()
-        return self._name_from_label(it.text()) if it else None
+        return it.data(Qt.UserRole) if it else None
+
+    def _rename_session(self, name):
+        new, ok = QInputDialog.getText(self, "Rinomina sessione",
+                                       "Nuovo nome:", text=name)
+        if not ok:
+            return
+        new = sanitize_name(new)
+        if new == name:
+            return
+        if self.ext.session_exists(new):
+            QMessageBox.warning(self, "Rinomina sessione",
+                                f"Esiste già una sessione chiamata '{new}'.")
+            return
+        self.ext.rename_session(name, new)
+        self._reload()
 
     def _open(self):
         name = self._selected()
@@ -263,6 +303,18 @@ class SessionAutosaveExtension(Extension):
         reg.setdefault(name, [])
         self._save_registry(reg)
         log.info(f"Created session '{name}'")
+
+    def rename_session(self, old, new):
+        reg = self._load_registry()
+        if old not in reg:
+            return
+        reg[new] = reg.pop(old)
+        self._save_registry(reg)
+        if self.active_session == old:
+            self.active_session = new
+        self.window_sessions = [(w, new if n == old else n)
+                                for (w, n) in self.window_sessions]
+        log.info(f"Renamed session '{old}' -> '{new}'")
 
     def set_active(self, name):
         self.active_session = name
